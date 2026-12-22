@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123c33">
+<title>סוכן הפרסום שלי</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<style>
+:root{--ink:#17201d;--muted:#66736e;--bg:#f4f1e8;--card:#fffdf7;--line:#ddd6c4;--teal:#0f766e;--lime:#b7e26b;--coral:#ff7a59;--purple:#6d4bd8}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#123c33;color:#fff;padding:18px 20px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:24px}header p{margin:4px 0 0;opacity:.85;font-size:14px}
+.free{display:inline-block;background:var(--lime);color:#173300;font-weight:800;border-radius:999px;padding:3px 10px;font-size:12px;margin-top:8px}
+nav{display:flex;gap:8px;overflow:auto;padding:12px 16px;position:sticky;top:92px;background:var(--bg);z-index:4}
+nav button{white-space:nowrap;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 14px;font-weight:700;cursor:pointer}
+nav button.on{background:var(--ink);color:#fff}
+main{max-width:1100px;margin:auto;padding:6px 16px 90px}
+section{display:none}section.on{display:block}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.card h2,.card h3{margin-top:0}.muted{color:var(--muted);line-height:1.6}
+label{display:block;font-weight:700;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit}
+.btn{border:0;border-radius:999px;padding:11px 18px;font-weight:800;cursor:pointer;background:var(--teal);color:#fff;margin-top:14px}
+.btn.alt{background:var(--ink)}.btn.coral{background:var(--coral)}.btn.light{background:#eee7d6;color:var(--ink)}
+.big{font-size:34px;font-weight:900}.pill{display:inline-block;background:#e8f3d8;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:800}
+table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid var(--line);text-align:right}
+.out{white-space:pre-wrap;line-height:1.65;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.progress{height:16px;background:#e7e0cd;border-radius:999px;overflow:hidden}.progress div{height:100%;background:linear-gradient(90deg,var(--teal),var(--lime));transition:.4s}
+.quest{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:11px 0}
+.toast{position:fixed;bottom:20px;right:20px;left:20px;max-width:480px;margin:auto;background:var(--ink);color:#fff;border-radius:16px;padding:14px 18px;font-weight:800;display:none;z-index:20;text-align:center}
+a{color:var(--teal);font-weight:700}
+@media(min-width:900px){nav{top:96px}main{padding-top:14px}}
+</style>
+</head>
+<body>
+<header>
+<h1>סוכן הפרסום שלי</h1>
+<p>דור גונן · ליווי תפקודי, עצמאות בקהילה והנגשה · גרסה 1.0</p>
+<span class="free">חינמי לחלוטין · בלי תשלום ובלי חיוב בדיעבד</span>
+</header>
+<nav id="nav"></nav>
+<main>
+<section id="dashboard">
+<div class="grid g3" id="kpis"></div>
+<div class="card" style="margin-top:14px"><h2>קמפיינים</h2><div id="campTable"></div>
+<h3>הוספת קמפיין</h3>
+<label>שם</label><input id="cName" placeholder="למשל: מודעה למסגרות - חוגים">
+<div class="grid g2"><div><label>הוצאה ₪</label><input id="cSpend" type="number" value="500"></div>
+<div><label>הכנסה ₪</label><input id="cRev" type="number" value="1500"></div>
+<div><label>קליקים</label><input id="cClicks" type="number" value="200"></div>
+<div><label>לידים</label><input id="cLeads" type="number" value="20"></div></div>
+<button class="btn" onclick="addCampaign()">הוסף קמפיין (+10 נקודות)</button></div>
+</section>
+
+<section id="factory">
+<div class="card"><h2>מפעל תוכן עצמאי</h2>
+<p class="muted">בוחרים מסלול, נושא ופורמט, ומקבלים חבילת תוכן מוכנה מהידע המובנה של העסק. בלי צ׳אט ובלי דרייב חי.</p>
+<label>מסלול</label><select id="fTrack"><option value="private">פרטי - הורים ומשפחות</option><option value="inst">מוסדי - מסגרות וארגונים</option></select>
+<label>נושא</label><select id="fTopic"></select>
+<label>פורמט</label><select id="fFormat"><option>פוסט</option><option>מודעה</option><option>תסריט רילס</option><option>סטורי</option><option>הודעת וואטסאפ</option><option>מייל קצר</option></select>
+<button class="btn" onclick="makeContent()">צור חבילת תוכן (+20 נקודות)</button>
+<button class="btn alt" onclick="makeWeek()">חבילת שבוע - 7 ימים (+50 נקודות)</button>
+<div id="factoryOut"></div></div>
+<div class="card" style="margin-top:14px"><h2>ספריית התוכן שלי</h2><div id="library"></div></div>
+</section>
+
+<section id="planner">
+<div class="card"><h2>מתכנן ומחשבון קמפיין</h2>
+<div class="grid g2">
+<div><label>תקציב חודשי ₪</label><input id="pBudget" type="number" value="1500" oninput="plan()"></div>
+<div><label>עלות לקליק CPC ₪</label><input id="pCpc" type="number" step="0.1" value="2.5" oninput="plan()"></div>
+<div><label>שיעור המרה לקליק לליד %</label><input id="pConv" type="number" step="0.1" value="8" oninput="plan()"></div>
+<div><label>ערך לקוח ממוצע ₪</label><input id="pValue" type="number" value="1200" oninput="plan()"></div>
+</div><div id="planOut" class="out"></div></div>
+</section>
+
+<section id="agents">
+<div class="card"><h2>הסוכנים שלי</h2>
+<p class="muted">הסוכנים רצים בתוך האפליקציה על הנתונים והידע המובנה, ומייצרים דוח פעולה.</p>
+<button class="btn coral" onclick="runAgents()">הפעל את כל הסוכנים (+15 נקודות)</button>
+<div id="agentOut"></div></div>
+</section>
+
+<section id="game">
+<div class="card"><h2>משחק התוכן</h2>
+<div class="big" id="points"></div><p id="level" class="muted"></p>
+<div class="progress"><div id="bar"></div></div>
+<h3 style="margin-top:20px">משימות</h3><div id="quests"></div>
+<h3>תגי הישגים</h3><div id="badges"></div>
+<p class="muted">המשחק יעודכן בהמשך לפי החומר התאורתי שתעלה לדרייב, בעדכון גרסה.</p></div>
+</section>
+
+<section id="business">
+<div class="grid g2">
+<div class="card"><h2>העסק שלי</h2><p class="muted">דור גונן - ליווי תפקודי, טיפול התנהגותי והנגשה בקהילה. קידום עצמאות, השתתפות ואיכות חיים של נערים ובוגרים על הרצף האוטיסטי, עם שונות נוירולוגית וריבוי מוגבלויות. מעל 10 שנות ניסיון בחינוך המיוחד, רקע במדעי ההתנהגות, חינוך מיוחד (רב-גוניות קוגניטיבית), ABA והנגשה אקדמית ולשונית. אזור פעילות: גוש דן והשפלה.</p>
+<p><span class="pill">מסלול פרטי</span> משפחות, נערים ובוגרים<br><span class="pill">מסלול מוסדי</span> מועדוניות, מרכזי יום, מרכזי תעסוקה, נופשונים</p></div>
+<div class="card"><h2>תיקיות הדרייב המקושרות</h2>
+<p class="muted">האפליקציה לא קוראת דרייב חי. ידע חדש נכנס בעדכון גרסה, אחרי אישור שלך בצ׳אט.</p>
+<ul>
+<li><a target="_blank" href="https://drive.google.com/drive/folders/1-eRfo2jir-2SZAgQgp_NnPvECs4fPTfW">עבודה ברשת</a> - חומרי עסק</li>
+<li><a target="_blank" href="https://drive.google.com/drive/folders/1-7AXRMSg9D_J2cuJvrYYX1WjJURQ5dLK">תמונות פרסום</a> - קריאייטיב</li>
+<li><a target="_blank" href="https://drive.google.com/drive/folders/1Ms-uoyu7ToAKol85gczvMoThgzFlicKn">מקורות מסוכמים</a> - מידע תאורתי</li>
+</ul></div>
+<div class="card"><h2>גיבוי נתונים</h2>
+<p class="muted">לפני עדכון גרסה או החלפת טלפון, הורד גיבוי. הנתונים נשמרים במכשיר הזה.</p>
+<button class="btn" onclick="exportData()">הורד גיבוי</button>
+<label>שחזור מגיבוי</label><input type="file" accept=".json" onchange="importData(event)">
+</div>
+<div class="card"><h2>עדכוני גרסה</h2><p class="muted">גרסת ידע 1.0 · כשיש חומר חדש בדרייב, מבקשים עדכון בצ׳אט, מעלים את הקבצים החדשים לאירוח, והאפליקציה מתעדכנת בפתיחה הבאה. הנתונים לא נמחקים.</p>
+<button class="btn light" onclick="checkUpdate()">בדוק עדכון עכשיו</button></div>
+</div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const TOPICS=["עצמאות בקהילה ותחבורה ציבורית","ניהול כסף וקניות","הנגשת למידה ופישוט לשוני","מעבר לאקדמיה, תעסוקה או דיור","חוגי קרמיקה ואומנות מותאמים","ספורט מותאם, הרפיה ונשימה","טכנולוגיה נגישה ו-AI","קבוצות שיח חברתיות","פנאי שבונה עצמאות ומסוגלות","הפוגה Respite למשפחות"];
+let S=JSON.parse(localStorage.getItem("dorApp")||"null")||{points:0,quests:{},library:[],campaigns:[
+{name:"מודעה למסגרות - חוגים",spend:600,rev:2400,clicks:310,leads:24},
+{name:"פוסט הורים - עצמאות בקהילה",spend:350,rev:1200,clicks:480,leads:31},
+{name:"רילס טיפים - נסיעה באוטובוס",spend:200,rev:600,clicks:900,leads:18}]};
+function save(){localStorage.setItem("dorApp",JSON.stringify(S))}
+function toast(t){$("toast").textContent=t;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",3200)}
+const LEVELS=[[0,"מתחיל"],[100,"יוצר"],[250,"מקדם"],[500,"מוביל קהילה"],[900,"אלוף עצמאות"]];
+function level(){let cur=LEVELS[0],next=null;for(let i=0;i<LEVELS.length;i++){if(S.points>=LEVELS[i][0]){cur=LEVELS[i];next=LEVELS[i+1]||null}}return{cur,next}}
+function addPoints(n,why){const before=level().cur[1];S.points+=n;save();renderGame();const after=level().cur[1];toast("+"+n+" נקודות · "+why+(after!==before?" · עלית לרמת "+after+"!":""))}
+const TABS=[["dashboard","ביצועים"],["factory","מפעל תוכן"],["planner","מתכנן"],["agents","סוכנים"],["game","משחק התוכן"],["business","העסק והדרייב"]];
+$("nav").innerHTML=TABS.map(t=>`<button data-t="${t[0]}" onclick="show('${t[0]}')">${t[1]}</button>`).join("");
+function show(id){document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===id));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===id));window.scrollTo(0,0)}
+$("fTopic").innerHTML=TOPICS.map(t=>`<option>${t}</option>`).join("");
+const fmt=n=>new Intl.NumberFormat("he-IL").format(Math.round(n));
+function renderDash(){const sp=S.campaigns.reduce((a,c)=>a+c.spend,0),rv=S.campaigns.reduce((a,c)=>a+c.rev,0),cl=S.campaigns.reduce((a,c)=>a+c.clicks,0),ld=S.campaigns.reduce((a,c)=>a+c.leads,0);
+$("kpis").innerHTML=[["הוצאה","₪"+fmt(sp)],["הכנסות","₪"+fmt(rv)],["ROAS",sp?(rv/sp).toFixed(2)+"×":"-"],["עלות לליד",ld?"₪"+fmt(sp/ld):"-"],["לידים",fmt(ld)],["קליקים",fmt(cl)]].map(x=>`<div class="card"><div class="muted">${x[0]}</div><div class="big">${x[1]}</div></div>`).join("");
+$("campTable").innerHTML="<table><tr><th>קמפיין</th><th>הוצאה</th><th>לידים</th><th>ROAS</th></tr>"+S.campaigns.map(c=>`<tr><td>${c.name}</td><td>₪${fmt(c.spend)}</td><td>${c.leads}</td><td>${c.spend?(c.rev/c.spend).toFixed(2):"-"}×</td></tr>`).join("")+"</table>"}
+function addCampaign(){S.campaigns.push({name:$("cName").value||"קמפיין חדש",spend:+$("cSpend").value||0,rev:+$("cRev").value||0,clicks:+$("cClicks").value||0,leads:+$("cLeads").value||0});save();renderDash();addPoints(10,"קמפיין נוסף")}
+function variants(track,topic,format){const aud=track==="private"?"הורים לנערים ובוגרים על הרצף האוטיסטי ועם שונות נוירולוגית":"מנהלי מועדוניות, מרכזי יום, מרכזי תעסוקה ונופשונים";
+const cta=track==="private"?"מוזמנים לשיחת היכרות ללא התחייבות, לבדיקת התאמה":"אשמח להגיע לפגישת היכרות קצרה ולהתאים מערך מדויק למסגרת שלכם";
+return[
+`[${format} · שאלה]\nמהו הצעד הבא ב${topic}?\nלפעמים צעד קטן ומדויק עושה את ההבדל. אני דור גונן, מלווה ${aud} בתהליך שמקדם עצמאות, השתתפות ואיכות חיים, בקצב שמתאים לאדם.\n${cta}.`,
+`[${format} · טיפ מעשי]\n3 דברים שעוזרים ב${topic}:\n1. מתחילים ממה שהאדם כבר יודע לעשות\n2. מפרקים את המשימה לצעדים קטנים וברורים\n3. מתרגלים בסביבה האמיתית, לא רק בתיאוריה\nככה בונים מסוגלות אמיתית. ${cta}.`,
+`[${format} · מאחורי הקלעים]\nככה נראה תהליך של ${topic} אצלי: אפיון אישי, מטרה אחת ברורה, תרגול בקהילה, ומדידה של התקדמות.\nבלי תבניות מוכנות מראש, ובלי שפה פטרונית.\n${cta}.`,
+`[${format} · מיתוס מול מציאות]\nמיתוס: ${topic} זה או שיודעים או שלא.\nמציאות: זו מיומנות שנבנית, עם הנגשה נכונה, תרגול וסבלנות.\nמעל 10 שנות ניסיון בחינוך המיוחד ובקהילה. ${cta}.`,
+`[${format} · הזמנה]\n${aud} - מחפשים מענה מקצועי ל${topic}?\nדור גונן | ליווי תפקודי-התנהגותי ואימון לכישורי חיים, גוש דן והשפלה.\n${cta}.`]}
+function outCard(text,i){return `<div class="out">${text.replace(/</g,"&lt;")}<br><button class="btn light" onclick="copyText(${i})">העתק</button> <button class="btn" onclick="saveLib(${i})">שמור לספרייה (+10)</button></div>`}
+let lastOut=[];
+function makeContent(){lastOut=variants($("fTrack").value,$("fTopic").value,$("fFormat").value);$("factoryOut").innerHTML=lastOut.map(outCard).join("");addPoints(20,"חבילת תוכן נוצרה");quest("content")}
+function makeWeek(){const days=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];const fmts=["פוסט","תסריט רילס","סטורי","מודעה","פוסט","הודעת וואטסאפ","סטורי"];
+lastOut=days.map((d,i)=>`יום ${d} · ${fmts[i]}\n`+variants(i%2?"inst":"private",TOPICS[i%TOPICS.length],fmts[i])[i%5]);
+$("factoryOut").innerHTML=lastOut.map(outCard).join("");addPoints(50,"חבילת שבוע נוצרה");quest("week")}
+function copyText(i){navigator.clipboard.writeText(lastOut[i]);toast("הועתק")}
+function saveLib(i){S.library.unshift({text:lastOut[i],status:"טיוטה",date:new Date().toLocaleDateString("he-IL")});save();renderLib();addPoints(10,"נשמר בספרייה");quest("save")}
+function renderLib(){$("library").innerHTML=S.library.length?S.library.map((x,i)=>`<div class="out">${x.text.replace(/</g,"&lt;")}<br><span class="pill">${x.status}</span> <span class="muted">${x.date}</span><br><button class="btn light" onclick="publish(${i})">סמן כפורסם (+40)</button> <button class="btn light" onclick="delLib(${i})">מחק</button></div>`).join(""):'<p class="muted">עדיין אין תוכן שמור. צרו חבילה ושמרו ממנה.</p>'}
+function publish(i){if(S.library[i].status!=="פורסם"){S.library[i].status="פורסם";save();renderLib();addPoints(40,"תוכן פורסם");quest("publish")}}
+function delLib(i){S.library.splice(i,1);save();renderLib()}
+function plan(){const b=+$("pBudget").value||0,cpc=+$("pCpc").value||1,cv=(+$("pConv").value||0)/100,v=+$("pValue").value||0;const clicks=b/cpc,leads=clicks*cv,cpl=leads?b/leads:0,rev=leads*v;
+$("planOut").textContent=`קליקים צפויים: ${fmt(clicks)}\nלידים צפויים: ${fmt(leads)}\nעלות לליד: ₪${fmt(cpl)}\nהכנסה צפויה: ₪${fmt(rev)}\nROAS צפוי: ${b?(rev/b).toFixed(2):0}×\nהמלצה: ${cpl&&cpl<v/3?"המספרים נראים בריאים, אפשר לבדוק בקטן ולהגדיל בהדרגה.":"בדקו את ההצעה, הקהל והקריאייטיב לפני הגדלת תקציב."}`}
+function runAgents(){const best=[...S.campaigns].sort((a,b)=>(b.rev/Math.max(b.spend,1))-(a.rev/Math.max(a.spend,1)))[0];
+$("agentOut").innerHTML=`<div class="out">דוח סוכנים · ${new Date().toLocaleDateString("he-IL")}
+
+סוכן ביצועים: הקמפיין החזק כרגע הוא "${best?best.name:"-"}". הגדילו בזהירות ב-15% ועקבו יומיים. הפרידו תוצאות פרטי מול מוסדי.
+סוכן תוכן: השבוע פרסמו 2 תכנים לפרטי, 2 למסגרות, ורילס טיפים אחד על עצמאות בקהילה.
+סוכן קריאייטיב: הוק לפרטי - "מהו הצעד הבא לעצמאות בקהילה?" · הוק למוסדי - "איך הופכים פנאי לחוויה שבונה מסוגלות?"
+סוכן מעקב: בדקו שכל פנייה חדשה קיבלה מענה תוך יום עבודה, וסמנו בספרייה מה פורסם.</div>`;
+addPoints(15,"הסוכנים הופעלו");quest("agents")}
+const QUESTS=[["content","צור חבילת תוכן",20],["save","שמור תוכן בספרייה",10],["publish","סמן תוכן כפורסם",40],["week","בנה חבילת שבוע",50],["agents","הפעל את הסוכנים",15]];
+function quest(id){if(!S.quests[id]){S.quests[id]=new Date().toLocaleDateString("he-IL");save();renderGame()}}
+function renderGame(){const{cur,next}=level();$("points").textContent=S.points+" נקודות";$("level").textContent="רמה: "+cur[1]+(next?` · עוד ${next[0]-S.points} נקודות לרמת ${next[1]}`:" · הרמה הגבוהה ביותר");
+$("bar").style.width=(next?Math.min(100,(S.points-cur[0])/(next[0]-cur[0])*100):100)+"%";
+$("quests").innerHTML=QUESTS.map(q=>`<div class="quest"><span>${S.quests[q[0]]?"✅":"⬜"} ${q[1]}</span><span class="pill">+${q[2]}</span></div>`).join("");
+const badges=[];if(S.library.length>=1)badges.push("תוכן ראשון");if(S.library.length>=10)badges.push("10 תכנים בספרייה");if(S.quests.week)badges.push("שבוע מלא");if(S.quests.publish)badges.push("פורסם ראשון");if(S.points>=250)badges.push("מקדם");
+$("badges").innerHTML=badges.length?badges.map(b=>`<span class="pill" style="margin:3px">🏅 ${b}</span>`).join(""):'<span class="muted">עדיין אין תגים. המשימה הראשונה מחכה.</span>'}
+function exportData(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:"application/json"}));a.download="dor-app-backup.json";a.click();toast("הגיבוי הורד")}
+function importData(e){const f=e.target.files[0];if(!f)return;f.text().then(t=>{S=JSON.parse(t);save();renderAll();toast("הגיבוי שוחזר")})}
+function checkUpdate(){if("serviceWorker"in navigator){navigator.serviceWorker.getRegistration().then(r=>{if(r){r.update();toast("בודק עדכון... אם יש גרסה חדשה, סגור ופתח את האפליקציה")}else toast("אין רישום עדכון עדיין")})}}
+function renderAll(){renderDash();renderLib();renderGame();plan()}
+show("dashboard");renderAll();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
